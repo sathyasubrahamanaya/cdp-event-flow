@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Data Platform - Architecture Infographic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* slate-900 */
+            color: #cbd5e1; /* slate-300 */
+        }
+        .section-title {
+            font-weight: 900;
+            font-size: 2.25rem;
+            line-height: 2.5rem;
+            background-image: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .card {
+            background-color: #1e293b; /* slate-800 */
+            border: 1px solid #334155; /* slate-700 */
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(56, 189, 248, 0.1), 0 4px 6px -2px rgba(56, 189, 248, 0.05);
+        }
+        .icon-bg {
+            background-color: #334155; /* slate-700 */
+            border-radius: 9999px;
+            padding: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mermaid {
+            text-align: center;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease;
+        }
+        .checklist-item:hover {
+             background-color: #334155; /* slate-700 */
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-black text-slate-100 mb-2">Customer Data Platform</h1>
+            <p class="text-xl text-sky-400">Granular Implementation & Architecture Plan</p>
+        </header>
+
+        <!-- Section 1: Pipeline Architecture -->
+        <section class="mb-20">
+            <h2 class="section-title text-center mb-8">Pipeline Architecture Overview</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-slate-400 mb-8">
+                A high-performance, secure model using a client-side WebAssembly SDK to serialize data at the source, minimizing server load and maximizing efficiency.
+            </p>
+            
+            <!-- Mermaid Diagram -->
+            <div class="bg-slate-900/50 rounded-lg p-4 md:p-8 border border-slate-700">
+                <pre class="mermaid">
+                    graph TD
+                        subgraph Client-Side
+                            A[Browser SDK <br> <small>JS Wrapper + Wasm Module</small>] -- 1. Fetch Schema --> C{Schema Registry <br> <small>Read-Only Public API</small>};
+                            A -- 2. Serialize Event (Avro) --> B[Ingestion Endpoint <br> <small>Producer Service</small>];
+                        end
+
+                        subgraph Server-Side Pipeline
+                            B -- 3. Publish Binary --> D[RabbitMQ <br> <small>Message Queue</small>];
+                            D -- 4. Consume Batch --> E[Consumer Service <br> <small>Rust Worker</small>];
+                            E -- 5. Bulk Insert --> F[(ClickHouse DB <br> <small>Analytics</small>)];
+                            
+                            subgraph "Error Handling"
+                                E -- On Deserialization Failure --> G[Dead-Letter Queue];
+                            end
+                        end
+                        
+                        style A fill:#0284c7,stroke:#0ea5e9,stroke-width:2px,color:#fff
+                        style B fill:#4338ca,stroke:#6366f1,stroke-width:2px,color:#fff
+                        style C fill:#be123c,stroke:#f43f5e,stroke-width:2px,color:#fff
+                        style D fill:#475569,stroke:#64748b,stroke-width:2px,color:#fff
+                                                style E fill:#0d9488,stroke:#14b8a6,stroke-width:2px,color:#fff
+                        style F fill:#ca8a04,stroke:#eab308,stroke-width:2px,color:#fff
+                        style G fill:#b91c1c,stroke:#dc2626,stroke-width:2px,color:#fff
+                </pre>
+            </div>
+        </section>
+
+        <!-- Section 2: Critical Security Checklist -->
+        <section class="mb-20">
+            <h2 class="section-title text-center mb-12">Critical Security Checklist</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Client-Side Security -->
+                <div class="card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="icon-bg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sky-400"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-100">Client-Side</h3>
+                    </div>
+                    <ul class="space-y-3 text-slate-400">
+                        <li class="checklist-item"><span>✅</span><span>**WebAssembly (Wasm):** Hardens SDK against tampering.</span></li>
+                        <li class="checklist-item"><span>✅</span><span>**Subresource Integrity (SRI):** Ensures file integrity via hashing.</span></li>
+                        <li class="checklist-item"><span>✅</span><span>**Public API Key:** Tenant-specific key for validation and monitoring.</span></li>
+                    </ul>
+                </div>
+                <!-- Public API Security -->
+                <div class="card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="icon-bg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sky-400"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-100">Public API</h3>
+                    </div>
+                    <ul class="space-y-3 text-slate-400">
+                        <li class="checklist-item"><span>✅</span><span>**Read-Only Schema:** Public registry is read-only.</span></li>
+                        <li class="checklist-item"><span>✅</span><span>**Strict CORS Policy:** Whitelisted domains only.</span></li>
+                        <li class="checklist-item"><span>✅</span><span>**Aggressive Rate Limiting:** Mitigates DoS attacks.</span></li>
+                         <li class="checklist-item"><span>✅</span><span>**Payload Size Limit:** Rejects oversized requests.</span></li>
+                        <li class="checklist-item"><span>✅</span><span>**Enforce `Content-Type`:** Accepts `application/avro` only.</span></li>
+                    </ul>
+                </div>
+                <!-- Backend Security -->
+                <div class="card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="icon-bg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sky-400"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-100">Backend & Pipeline</h3>
+                    </div>
+                    <ul class="space-y-3 text-slate-400">
+                        <li class="checklist-item"><span>✅</span><span>**Dead-Letter Queue (DLQ):** CRITICAL for isolating "poison pill" messages.</span></li>
+                        <li class="checklist-item"><span>✅</span><span>**Secure Internal Services:** Firewall DB, Queue, and internal APIs.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Implementation Plans -->
+        <section class="mb-16">
+            <h2 class="section-title text-center mb-12">Implementation Plans</h2>
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Client-Side SDK Plan -->
+                <div>
+                    <h3 class="text-3xl font-bold text-slate-100 mb-6 text-center lg:text-left">Client-Side SDK</h3>
+                    <div class="space-y-6">
+                        <div class="card">
+                            <h4 class="font-bold text-lg text-sky-400 mb-2">`EventTracker.js` (Wrapper)</h4>
+                            <p class="text-slate-400">Provides `init()` and `track()` methods. Manages Wasm module, fetches schema, handles local storage caching, and calls the Wasm functions.</p>
+                        </div>
+                        <div class="card">
+                            <h4 class="font-bold text-lg text-sky-400 mb-2">`lib.rs` (Rust/Wasm Module)</h4>
+                            <ul class="list-disc list-inside text-slate-400 space-y-2">
+                                <li><strong>`fetch_schema_conditionally`</strong>: Uses `web-sys` to intelligently fetch schema with `If-None-Match` ETag headers.</li>
+                                <li><strong>`serialize_event`</strong>: Converts JS objects to `serde_json::Value`, then serializes to Avro binary, performing validation in the process.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Server-Side Services Plan -->
+                 <div>
+                    <h3 class="text-3xl font-bold text-slate-100 mb-6 text-center lg:text-left">Server-Side Services</h3>
+                    <div class="space-y-6">
+                        <div class="card">
+                            <h4 class="font-bold text-lg text-indigo-400 mb-2">Producer Service (Ingestion)</h4>
+                            <p class="text-slate-400">A minimal `actix-web` server. The `/v1/ingest` handler accepts `web::Bytes`, validates headers (`API-Key`, `Content-Type`), and publishes the raw binary payload to RabbitMQ.</p>
+                        </div>
+                        <div class="card">
+                            <h4 class="font-bold text-lg text-teal-400 mb-2">Consumer Service (DB Writer)</h4>
+                             <p class="text-slate-400">A long-running Rust worker that consumes from RabbitMQ. It deserializes messages, routes failures to a DLQ, batches successful events, and performs bulk inserts into ClickHouse.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="text-center mt-20 pt-8 border-t border-slate-700">
+            <p class="text-slate-500">Customer Data Platform | Finalized Architecture</p>
+        </footer>
+
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'dark', darkMode: true,  
+        themeVariables: {
+            'background': '#0f172a',
+            'primaryColor': '#1e293b',
+            'primaryTextColor': '#f1f5f9',
+            'lineColor': '#475569',
+            'textColor': '#cbd5e1',
+            'fontSize': '16px'
+        }
+        });
+    </script>
+</body>
+</html>
